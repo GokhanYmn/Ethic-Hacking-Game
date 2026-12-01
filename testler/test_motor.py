@@ -194,6 +194,27 @@ class EkOzellikTestleri(unittest.TestCase):
                 kayit.seviye(sv.kimlik)["tamamlandi"] = True
             self.assertTrue(tse.rozet_kosullari(kayit)["tse_prova"])
 
+    def test_rapor_atolyesi(self):
+        """Rapor Atölyesi senaryoları tutarlı ve rapor_olustur dolu metin üretiyor."""
+        from hy.motor import rapor_atolyesi as ra
+        self.assertTrue(ra.SENARYOLAR)
+        gecerli = dict(ra.RISKLER)
+        for sen in ra.SENARYOLAR:
+            self.assertTrue(sen["bulgular"])
+            self.assertTrue(sen["ozet_model"].strip())
+            for b in sen["bulgular"]:
+                self.assertIn(b["risk"], gecerli)
+                self.assertTrue(b["cozum_model"].strip())
+                self.assertTrue(b["gozlem"].strip())
+        sen = ra.SENARYOLAR[0]
+        cevaplar = {"ozet": "genel durum iyi degil",
+                    "bulgular": [{"risk": b["risk"], "cozum": "x"} for b in sen["bulgular"]]}
+        metin = ra.rapor_olustur(sen, cevaplar)
+        self.assertIn("Yönetici Özeti", metin)
+        self.assertIn(sen["hedef"], metin)
+        for b in sen["bulgular"]:
+            self.assertIn(b["baslik"], metin)
+
 
 class KabukAkisiTestleri(unittest.TestCase):
     """`cevap`, `ipucu`, `pes` komutlarını gerçek süreç olarak çalıştırır."""

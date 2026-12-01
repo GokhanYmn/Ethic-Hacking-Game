@@ -110,4 +110,7 @@ def hazirlik_ekrani(kayit) -> None:
 # Resmî kaynak
 TSE "Sızma Testi Teknik Kriterleri Programı" (PTES'in Türkçesi) sınavın müfredatı +
 rapor şablonudur. USOM sitesinden indirip baştan sona okumanı öneririm."""))
-    ui.bekle()
+    sec = ui.sor(ui.r("\n  [r] Rapor Atölyesi (deneme sınavı provası) · [Enter] geri: ", "gri")).lower()
+    if sec.startswith("r"):
+        from hy.motor import rapor_atolyesi
+        rapor_atolyesi.atolye(kayit)

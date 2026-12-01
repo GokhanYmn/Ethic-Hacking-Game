@@ -1,3 +1,3 @@
 """Hacker Yolu — Etik Hacker Yolu kitabının oyunlaştırılmış terminal sürümü."""
 
-SURUM = "2.3.0"
+SURUM = "2.4.0"
