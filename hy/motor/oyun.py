@@ -19,7 +19,7 @@ from hy.motor.kontrol import Baglam
 from hy.motor.rutbe import (IPUCU_KESINTI, TEKRAR_CARPANI, gorev_puani, rozet_bilgi, ROZETLER,
                             rutbe)
 from hy.motor.seviye import seviye_al, sirali_seviyeler, yer_tut
-from hy.motor import basvuru, sinav, zorluk
+from hy.motor import basvuru, sinav, tse, zorluk
 
 LOGO = r"""
   ╦ ╦╔═╗╔═╗╦╔═╔═╗╦═╗  ╦ ╦╔═╗╦  ╦ ╦
@@ -211,6 +211,7 @@ def _seviye_bitis_kontrol(kayit: Kayit, sv, d, senaryo) -> None:
         _rozet(kayit, f"cilt_{sv.cilt}")
         if all(kayit.seviye(s.kimlik).get("ilk_ipucusuz") for s in harita.cilt_seviyeleri(sv.cilt)):
             _rozet(kayit, "yalniz_kurt")
+    tse.rozet_guncelle(kayit)   # cilt bitince TSE hazırlık rozetlerini kontrol et
     if sv.kapanis:
         print(ui.kutu("HACKER GÖZÜYLE", yer_tut(sv.kapanis, senaryo)))
     if sv.gercek_hayat:
@@ -985,6 +986,7 @@ def ana_menu() -> int:
         print(f"  [{ui.r('6', 'camgobegi', 'kalin')}] Başvuru: sözlük, komutlar, notlarım")
         print(f"  [{ui.r('7', 'camgobegi', 'kalin')}] Rozetler ve istatistik")
         print(f"  [{ui.r('8', 'camgobegi', 'kalin')}] Nasıl oynanır?")
+        print(f"  [{ui.r('s', 'camgobegi', 'kalin')}] TSE Sınav Hazırlık")
         print(f"  [{ui.r('d', 'camgobegi', 'kalin')}] Hayat Modu (deney) — hikâyeli iş akışı")
         print(f"  [{ui.r('q', 'camgobegi', 'kalin')}] Çıkış")
         secim = ui.sor("\n  Seçimin: ").lower()
@@ -1012,6 +1014,8 @@ def ana_menu() -> int:
             ui.temizle()
             print(ui.md(YARDIM))
             ui.bekle()
+        elif secim == "s":
+            tse.hazirlik_ekrani(kayit)
         elif secim == "d":
             from hy.motor import yasam
             yasam.yasam_modu(kayit)

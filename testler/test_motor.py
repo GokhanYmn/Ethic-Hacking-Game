@@ -170,6 +170,30 @@ class EkOzellikTestleri(unittest.TestCase):
                 self.assertTrue(g.kontrol.ek_metin(b).strip())        # şıklar dolu
                 self.assertTrue(str(g.kontrol.cevabi_goster(b)).strip())
 
+    def test_tse_rozetleri(self):
+        """TSE hazırlık rozetleri: boş kayıtta yok, ilgili ciltler bitince hak edilir."""
+        from hy.motor import tse, harita
+        from hy.motor.rutbe import ROZETLER
+        from hy.motor.seviye import sirali_seviyeler
+        for kimlik in ("tse_web", "tse_ag", "tse_rapor", "tse_prova"):
+            self.assertIn(kimlik, ROZETLER)
+        with tempfile.TemporaryDirectory() as d:
+            kayit = Kayit(Path(d) / "kayit.json")
+            self.assertFalse(any(tse.rozet_kosullari(kayit).values()))
+            self.assertEqual(tse.rozet_guncelle(kayit, bildir=False), [])
+            # Web alanının çekirdek ciltlerini bitmiş say
+            for c in tse.ALANLAR["Web Uygulaması ve Veritabanları"]["cekirdek"]:
+                for s in harita.cilt_seviyeleri(c):
+                    kayit.seviye(s.kimlik)["tamamlandi"] = True
+            self.assertTrue(tse.rozet_kosullari(kayit)["tse_web"])
+            self.assertIn("tse_web", tse.rozet_guncelle(kayit, bildir=False))
+            self.assertNotIn("tse_web", tse.rozet_guncelle(kayit, bildir=False))  # tekrar vermez
+            # tse_prova için iki alan + rapor hepsi bitmeli
+            self.assertFalse(tse.rozet_kosullari(kayit)["tse_prova"])
+            for sv in sirali_seviyeler():
+                kayit.seviye(sv.kimlik)["tamamlandi"] = True
+            self.assertTrue(tse.rozet_kosullari(kayit)["tse_prova"])
+
 
 class KabukAkisiTestleri(unittest.TestCase):
     """`cevap`, `ipucu`, `pes` komutlarını gerçek süreç olarak çalıştırır."""

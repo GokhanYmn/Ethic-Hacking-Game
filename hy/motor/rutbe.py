@@ -59,6 +59,11 @@ ROZETLER = {
     "cilt_23": ("e-Dönüşüm Denetçisi", "Cilt 23'ü bitirdin."),
     "cilt_24": ("Kalkan Güvenlik Danışmanı", "Capstone'u bitirdin: stajın bitti, masan hazır."),
     "cilt_25": ("Fabrika Nöbetçisi", "Cilt 25'i bitirdin: endüstriyel sistemleri okuyabiliyorsun."),
+    # TSE Sızma Testi Uzmanı sınavına hazırlık rozetleri (oyun tarafı — bkz. motor/tse.py)
+    "tse_web": ("TSE Web Hazırlığı", "Web/Veritabanları alanının çekirdek ciltlerini bitirdin."),
+    "tse_ag": ("TSE Ağ/Sistem Hazırlığı", "Ağ ve Sistem alanının çekirdek ciltlerini bitirdin."),
+    "tse_rapor": ("Rapor Kalemi", "Cilt 8'i bitirdin: pratik sınav = rapor yazmak, artık biliyorsun."),
+    "tse_prova": ("Sınav Provasına Hazır", "İki alanın çekirdeği + rapor tamam — sıra gerçek deneme sınavında."),
 }
 
 
