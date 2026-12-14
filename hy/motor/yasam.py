@@ -24,8 +24,8 @@ from hy.motor import zorluk
 from hy.motor.kabuk import gorev_kabugu, lab_kur
 from hy.motor.kayit import Kayit
 from hy.motor.rutbe import rutbe
-from hy.olay_masasi import (izin_denetimi, olay_adli, olay_api, olay_avi, olay_bulut, olay_dns,
-                            olay_eposta, olay_fidye, olay_firewall, olay_ictehdit, olay_k8s,
+from hy.olay_masasi import (izin_denetimi, olay_adli, olay_ajanhiz, olay_api, olay_avi, olay_bulut,
+                            olay_deepfake, olay_dns, olay_eposta, olay_fidye, olay_fuzyon, olay_golgeai, olay_firewall, olay_ictehdit, olay_k8s,
                             olay_kimlik, olay_kod, olay_kopru, olay_kurcalama, olay_kvkk, olay_pcap,
                             olay_prompt, olay_siem, olay_sizinti, olay_webshell, olay_yanal,
                             olay_zafiyet, olay_zaman, olay_zincir, ssh_kaba_kuvvet, web_logu)
@@ -242,6 +242,38 @@ ISLER = {
                    "ne kadar?",
         "taban": 210,
     },
+    "ajanhiz": {
+        "sv": olay_ajanhiz.SEVIYE,
+        "konu": "Bir AI ajanı içeride — makine hızında sızma",
+        "cerceve": "{kurulus} ({sektor}) bir gecede API'sinin baştan sona tarandığını fark etti. Erişim "
+                   "loglarını gönderdiler: insan mı makine mi, hangi anahtarla girdi, keşiften veri "
+                   "çekmeye kaç dakikada geçti, ne kadar kayıt gitti?",
+        "taban": 220,
+    },
+    "fuzyon": {
+        "sv": olay_fuzyon.SEVIYE,
+        "konu": "Alarm çaldı, para yine gitti — siber + fraud",
+        "cerceve": "{kurulus} ({sektor}) SOC'u alarmı görmüş, fraud ekibi transferleri görmüş, kimse ikisini "
+                   "birleştirmemiş. İki kaydı oturum üzerinden bağla: alarmdan sonra kaç transfer geçti, "
+                   "para hangi katır hesaplara gitti?",
+        "taban": 220,
+    },
+    "deepfake": {
+        "sv": olay_deepfake.SEVIYE,
+        "konu": "Patronun sesi aradı, para gitti — deepfake",
+        "cerceve": "{kurulus} ({sektor}) 'yöneticiden' gelen acil bir arama üzerine ödeme yaptı; ses birebir "
+                   "aynıymış. Çağrı ve ödeme kayıtlarını incele: arama nereden geldi, kim onayladı, hangi "
+                   "sahte alan adı kullanıldı?",
+        "taban": 200,
+    },
+    "golgeai": {
+        "sv": olay_golgeai.SEVIYE,
+        "konu": "Çalışanlar izinsiz AI'a veri yüklüyor — gölge AI",
+        "cerceve": "{kurulus} ({sektor}) DLP alarmları kabardı: çalışanlar onaysız AI servislerine veri "
+                   "yapıştırıyor, bir model sunucusu da internete açık. Proxy ve envanteri incele: kim, "
+                   "nereye, hangi veri — ve önce neyi kapatmalı?",
+        "taban": 200,
+    },
 }
 
 # İtibar kademeleri: (eşik, ad, uygun aileler, uygun zorluklar, ödül çarpanı)
@@ -254,12 +286,12 @@ KADEMELER = [
     (70,  "Aranan",      ["web", "ssh", "firewall", "eposta", "izin", "zaman", "dns",
                                 "webshell", "sizinti", "api", "bulut", "ictehdit", "siem", "kurcalama",
                                 "zincir", "kimlik", "prompt", "pcap", "kod", "zafiyet", "kvkk",
-                                "k8s", "avi", "kopru"],
+                                "k8s", "avi", "kopru", "ajanhiz", "fuzyon", "deepfake", "golgeai"],
           ["normal", "zor"], 1.30),
     (150, "Efsane", ["web", "ssh", "firewall", "eposta", "izin", "zaman", "dns",
                                 "webshell", "sizinti", "api", "bulut", "ictehdit", "siem", "kurcalama",
                                 "adli", "fidye", "yanal", "zincir", "kimlik", "prompt", "pcap", "kod",
-                                "zafiyet", "kvkk", "k8s", "avi", "kopru"],
+                                "zafiyet", "kvkk", "k8s", "avi", "kopru", "ajanhiz", "fuzyon", "deepfake", "golgeai"],
           ["normal", "zor"], 1.50),
 ]
 
@@ -269,6 +301,8 @@ EKIPMAN = {
     "genis_masa": {"ad": "Geniş Masa",          "fiyat": 700,  "aciklama": "Gelen kutusu +1 iş tutar", "kutu": 1},
     "pazarlikci": {"ad": "Pazarlıkçı",          "fiyat": 1100, "aciklama": "İş ödemesi +%15",          "pay": 0.15},
     "menajer":    {"ad": "İtibar Menajeri",     "fiyat": 1600, "aciklama": "Tamamlanan işte +2 itibar","itibar": 2},
+    "kalfa":      {"ad": "Kalfa (AI asistanı)", "fiyat": 900,
+                   "aciklama": "Görevde 'kalfa <no>' ile cevap önerir; hızlı ama bazen yanılır"},
 }
 
 KUTU_TABAN = 3  # gelen kutusunda tutulacak aktif iş sayısı (+ Geniş Masa)
@@ -318,7 +352,23 @@ HIKAYE = [
     (24, 240, "K.",    "K.'den beklenmedik bir itiraf: *\"Artık tek tek uğraşmıyorlar. Bir pakete zehir koyup "
                        "yüzlerce şirkete aynı anda girdiler. Ben de o paketi kullandım... Dikkatli ol.\"*", False),
     (28, 300, "Deniz", "Deniz sesini iyice kısıyor: *\"Bir sonraki hedef bir veri merkezi değil — bir fabrika. "
-                       "Fiziksel dünyaya geçiyorlar. Bu iş artık senden de büyük.\"* *(Final yaklaşıyor…)*", False),
+                       "Fiziksel dünyaya geçiyorlar. Bu iş artık senden de büyük.\"* *(2. Perde kapanır.)*", False),
+    # --- 3. Perde: Makine Hızı ---
+    (31, 330, "Deniz", "Deniz iki logu yan yana açıyor: *\"Sıfırıncı Gün artık klavye başında değil. Bir AI "
+                       "ajanı bir müşterinin API'sini bir gecede baştan sona taramış, sabaha veri dışarıda. "
+                       "İnsan mı makine mi, ne kadar sürede — sen söyle.\"*", True, "ajanhiz"),
+    (34, 360, "Selin", "Telefonun çalıyor; ekranda Selin'in adı yok ama ses onun: *\"Bir müşteriye acil ödeme "
+                       "lazım, sonra anlatırım.\"* Kapatıp Selin'i rehberdeki numarasından arıyorsun — o hiç "
+                       "aramamış. Aynı ses bir müşteriyi de kandırmış.", True, "deepfake"),
+    (37, 390, "Eren",  "Eren nefes nefese: *\"Ferah Bank'ta bir hesap gece boşaltıldı. SOC alarmı görmüş, fraud "
+                       "ekibi transferleri görmüş, ikisi konuşmamış. Aradaki boşluk dakikalarla ölçülüyor.\"*",
+                       True, "fuzyon"),
+    (40, 420, "K.",    "K.'den son mesaj: *\"Onları durdurmak istiyorsan yalnız kapılarına değil, kendi "
+                       "evine de bak. Şirketlerin kendi AI'ları kapı aralık bırakıyor.\"* (Bir iş daha.)",
+                       True, "golgeai"),
+    (43, 460, "Selin", "Selin panoya son bir not yapıştırıyor: *\"Makine hızında saldırıya karşı makine hızında "
+                       "savunma — ama son kararı hâlâ bir insan veriyor. O insan artık sensin.\"* "
+                       "*(3. Perde kapanır.)*", False),
 ]
 
 
@@ -434,7 +484,7 @@ def _vaka_kur(kayit: Kayit, sv, tohum: int) -> None:
     d["tohum"] = tohum
     d["deneme"] = int(d.get("deneme", 0)) + 1
     d["carpan"] = 1.0
-    d["cozulen"], d["ipucu"], d["yanlis"] = {}, {}, {}
+    d["cozulen"], d["ipucu"], d["yanlis"], d["kalfa"] = {}, {}, {}, {}
     d["baslangic"] = time.strftime("%Y-%m-%d %H:%M")
     d["bitis"] = None
     d["iz"], d["iz_uyari"] = 0, False

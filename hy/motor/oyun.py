@@ -39,7 +39,7 @@ def yeni_deneme(kayit: Kayit, sv) -> dict:
     d["tohum"] = random.SystemRandom().randrange(1, 10**9)
     d["deneme"] = int(d.get("deneme", 0)) + 1
     d["carpan"] = 1.0 if (d["deneme"] == 1 or sv.olay_masasi) else TEKRAR_CARPANI
-    d["cozulen"], d["ipucu"], d["yanlis"] = {}, {}, {}
+    d["cozulen"], d["ipucu"], d["yanlis"], d["kalfa"] = {}, {}, {}, {}
     d["baslangic"], d["bitis"] = _simdi(), None
     d["iz"], d["iz_uyari"] = 0, False
     return d
@@ -178,7 +178,8 @@ def _seviye_bitis_kontrol(kayit: Kayit, sv, d, senaryo) -> None:
     if len(d["cozulen"]) < len(sv.gorevler) or d.get("bitis"):
         return
     ilk = not d["tamamlandi"]
-    ipucusuz = all(v.get("ipucu", 0) == 0 and not v.get("pes") for v in d["cozulen"].values())
+    ipucusuz = all(v.get("ipucu", 0) == 0 and not v.get("pes") and not v.get("kalfa")
+                   for v in d["cozulen"].values())
     bonus = round(sv.tamamlama_bonusu * d["carpan"] * zorluk.al(kayit)["xp"] * (1.25 if ipucusuz else 1.0))
     kayit.veri["xp"] += bonus
     d["bitis"] = _simdi()
@@ -243,13 +244,21 @@ def cmd_cevap(args) -> int:
     if sonuc.dogru:
         kademe = d["ipucu"].get(str(no), 0)
         puan = gorev_puani(gorev.puan, kademe, d["carpan"], z["ipucu_carpan"], z["xp"])
-        d["cozulen"][str(no)] = {"puan": puan, "ipucu": kademe, "pes": False, "zaman": _simdi()}
+        k_oneri = d.get("kalfa", {}).get(str(no))
+        if k_oneri:
+            from hy.motor import kalfa
+            puan = max(1, round(puan * (1 - kalfa.KESINTI)))
+        d["cozulen"][str(no)] = {"puan": puan, "ipucu": kademe, "pes": False, "zaman": _simdi(),
+                                 "kalfa": bool(k_oneri)}
         kayit.veri["xp"] += puan
         ist["dogru"] += 1
         print(ui.basari(f"Doğru! +{puan} XP"))
         if sonuc.mesaj:
             print(ui.md(yer_tut(sonuc.mesaj, senaryo), girinti=4))
         _rozet(kayit, "ilk_bayrak")
+        if k_oneri and not k_oneri["dogru"]:
+            print(ui.r("    Kalfa bu soruda yanılmıştı; sen doğrulayıp doğruyu buldun.", "yesil"))
+            _rozet(kayit, "kalfayi_yakaladin")
         if d["yanlis"].get(str(no), 0) >= 5:
             _rozet(kayit, "pes_etmeyen")
         kalan = len(sv.gorevler) - len(d["cozulen"])
@@ -263,6 +272,15 @@ def cmd_cevap(args) -> int:
         mesaj = yer_tut(sonuc.mesaj or "Bu değil.", senaryo)
         print(ui.hata(("Çok yakın! " if sonuc.yakin else "Olmadı. ")))
         print(ui.md(mesaj, girinti=4))
+        k_oneri = d.get("kalfa", {}).get(str(no))
+        if k_oneri and not k_oneri["dogru"]:
+            from hy.motor import kalfa
+            if kalfa.ayni_mi(gorev, girdi, k_oneri["oneri"]):
+                ist["kalfa_yanildi"] = ist.get("kalfa_yanildi", 0) + 1
+                print(ui.kutu("KALFA YANILDI", (
+                    "Bu Kalfa'nın önerisiydi ve yanlıştı. Kendinden emin konuşması doğru olduğu anlamına "
+                    "gelmez. AI çıktısı bir **taslaktır**: gönderip geçmeden önce ham veriye bakıp doğrula."),
+                    "sari"))
         if _iz_ekle(kayit, sv, d, z.get("iz_yanlis", 0)):
             _yakalandi(kayit, sv)
             kayit.kaydet()
@@ -316,6 +334,43 @@ def cmd_ipucu(args) -> int:
     _iz_ekle(kayit, sv, d, z.get("iz_ipucu", 0), yakalanabilir=False)   # ipucu uyarır, yakalamaz
     kayit.kaydet()
     print(ui.kutu(f"İPUCU {yeni}/3", yer_tut(gorev.ipuclari[yeni - 1], senaryo), "mavi"))
+    return 0
+
+
+def cmd_kalfa(args) -> int:
+    """Kalfa (AI asistanı) bir görev için öneri verir. Her zaman emin, her zaman haklı değil."""
+    from hy.motor import kalfa
+    kayit, sv, d, senaryo, lab = _kabuk_baglami()
+    if not kalfa.acik_mi(kayit):
+        print(ui.bilgi("Kalfa henüz seninle çalışmıyor. Cilt 18 · Bölüm 6'yı (AI Yazdı, Sen Doğrula) "
+                       "bitirince ya da Hayat Modu dükkânından alınca açılır."))
+        return 1
+    no = _gorev_no(sv, d, args[:1])
+    if no is None:
+        print(ui.r("  Kullanım: kalfa <no>", "gri"))
+        return 1
+    if str(no) in d["cozulen"]:
+        print(ui.bilgi("Bu görevi zaten çözdün."))
+        return 0
+    gorev = sv.gorevler[no - 1]
+    b = Baglam(senaryo, lab, no, Path.cwd())
+    o = kalfa.oneri(sv, gorev, b)
+    if not o["destek"]:
+        print(ui.kutu("KALFA", "Bu bir **yap ve kontrol et** görevi ya da senin yazman gereken bir metin. "
+                      "Benim tahminim burada işe yaramaz; dosyalara sen bakmalısın.", "mor"))
+        return 0
+    kayitli = d.setdefault("kalfa", {})
+    if str(no) not in kayitli:
+        yuzde = int(kalfa.KESINTI * 100)
+        if not ui.onay(f"Kalfa'ya sorulsun mu? Bu görevden alacağın puan %{yuzde} azalır ve görev "
+                       "'kendi başına' sayılmaz."):
+            return 0
+        kayitli[str(no)] = {"oneri": o["oneri"], "dogru": o["dogru"]}
+        kayit.kaydet()
+    giris = kalfa.GIRIS[(no + sum(map(ord, sv.kimlik))) % len(kalfa.GIRIS)]
+    print(ui.kutu("KALFA (AI asistanı)", f"{giris} **{kayitli[str(no)]['oneri']}**\n\n"
+                  "_Kalfa bazen yanılır ve yanıldığında da aynı kendinden emin tonla konuşur. "
+                  "Göndermeden önce doğrula._", "mor"))
     return 0
 
 
@@ -471,6 +526,8 @@ Görev kabuğundaki komutlar:
 - `cevap <no> <cevabın>` — cevap gönder (örn. `cevap 2 FLAG{abc}`)
 - `ipucu <no>` — 3 kademeli ipucu; her kademe o görevin puanını biraz azaltır
 - `pes <no>` — cevabı göster (puan yok, ama ilerlemen durmaz)
+- `kalfa <no>` — AI asistanın Kalfa bir cevap önerir (Cilt 18 · Bölüm 6'dan ya da dükkândan sonra açılır).
+  Kendinden emin konuşur ama bazen yanılır; göndermeden önce doğrula. Görevin puanını %25 azaltır.
 - `durum` — rütbe ve ilerleme
 - `sifirla` — lab dosyalarını bozduysan aynı vakayı baştan kur
 - `not <metin>` — kişisel bilgi bankana not ekle (altı ay sonra çok değerli olur)
@@ -1091,6 +1148,7 @@ KOMUTLAR = {
     "durum": cmd_durum, "sifirla": cmd_sifirla, "yardim": cmd_yardim, "servis": cmd_servis,
     "ayar": cmd_ayar, "oyna": cmd_oyna, "liste": cmd_liste, "oztest": cmd_oztest,
     "not": cmd_not, "sozluk": cmd_sozluk, "komut": cmd_komut, "yasam": cmd_yasam,
+    "kalfa": cmd_kalfa,
 }
 
 

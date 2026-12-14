@@ -125,6 +125,7 @@ gorev()   { _hy gorev "$@"; }
 ipucu()   { _hy ipucu "$@"; }
 cevap()   { _hy cevap "$@"; }
 pes()     { _hy pes "$@"; }
+kalfa()   { _hy kalfa "$@"; }
 durum()   { _hy durum "$@"; }
 yardim()  { _hy yardim "$@"; }
 not()     { _hy not "$@"; }

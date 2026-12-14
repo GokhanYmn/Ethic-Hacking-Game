@@ -218,6 +218,16 @@ dünyada patlar. Burada 'çalışır durumda kalmak' her şeyden önce gelir."
 Bu bölgede SCADA, PLC ve Modbus trafiğini izlemeyi; normalin içinden tehlikeli bir komutu
 ayıklamayı öğreneceksin.
 """,
+    26: """
+Deniz iki ekranı yan yana çeviriyor. Solda bir saldırganın dünkü logu: saatte birkaç istek,
+yazım hataları, öğle arası. Sağda bu geceki: dakikada onlarca istek, yüzlerce farklı deneme,
+hiç uyumayan bir düzen. "Sağdaki bir insan değil," diyor. "Bir yapay zekâ ajanı. Eskiden
+haftalar süren keşif artık bir öğleden sonra bitiyor."
+
+Selin kahvesini bırakıyor: "Biz alarmı okuyup toplantı yapana kadar onlar işini bitirmiş
+olur. Bu bölgede makine hızındaki saldırıyı tanımayı ve müdahalenin bir kısmını
+otomatiğe bağlamayı öğreneceksin. Ama hangi kararın insanda kalacağını da."
+""",
 })
 
 

@@ -857,6 +857,192 @@
    "tr": "Gizleme",
    "aciklama": "Kodu veya veriyi anlaşılmaz hale getirme.",
    "cilt": 3
+  },
+  {
+   "terim": "LLM",
+   "tr": "Büyük dil modeli",
+   "aciklama": "Çok büyük metin verisiyle eğitilmiş, metin üreten yapay zekâ modeli. Sohbet botlarının ve AI ajanlarının çekirdeği.",
+   "cilt": 18
+  },
+  {
+   "terim": "Prompt injection",
+   "tr": "İstem enjeksiyonu",
+   "aciklama": "Modele verilen metnin içine gizlenmiş talimatla modelin asıl kurallarını ezme saldırısı. Doğrudan (kullanıcıdan) ya da dolaylı (okunan belgeden) gelebilir.",
+   "cilt": 18
+  },
+  {
+   "terim": "AI agent",
+   "tr": "Yapay zekâ ajanı",
+   "aciklama": "Araç çağırabilen (dosya okuma, e-posta gönderme, ödeme başlatma) ve adım adım kendi başına iş yürüten yapay zekâ sistemi.",
+   "cilt": 18
+  },
+  {
+   "terim": "MCP",
+   "tr": "Model Context Protocol",
+   "aciklama": "AI ajanlarının araçlara ve veri kaynaklarına bağlanması için kullanılan standart protokol. Her araç bir yetkidir.",
+   "cilt": 18
+  },
+  {
+   "terim": "Excessive agency",
+   "tr": "Aşırı yetki",
+   "aciklama": "Bir AI sistemine işi için gerekenden fazla araç, yetki ya da özerklik verilmesi. Enjeksiyonun etkisini büyütür.",
+   "cilt": 18
+  },
+  {
+   "terim": "Hallucination",
+   "tr": "Halüsinasyon",
+   "aciklama": "Yapay zekânın kendinden emin bir dille gerçek olmayan bilgi üretmesi. AI çıktısı ham veriyle doğrulanmadan kullanılmamalıdır.",
+   "cilt": 18
+  },
+  {
+   "terim": "Shadow AI",
+   "tr": "Gölge AI",
+   "aciklama": "Çalışanların kurumun onaylamadığı yapay zekâ servislerini kullanması; çoğu zaman müşteri verisi veya kaynak kod bu servislere yapıştırılır.",
+   "cilt": 18
+  },
+  {
+   "terim": "DLP",
+   "tr": "Veri sızıntısı önleme",
+   "aciklama": "Hassas verinin (kimlik no, kart no, kaynak kod) kurum dışına çıkışını tespit eden ve engelleyen sistem.",
+   "cilt": 18
+  },
+  {
+   "terim": "AI governance",
+   "tr": "AI yönetişimi",
+   "aciklama": "Kurumun kullandığı yapay zekâ sistemlerinin envanterini, risk sınıfını, sahibini, insan gözetimini ve denetimini düzenleyen süreç.",
+   "cilt": 18
+  },
+  {
+   "terim": "Human-in-the-loop",
+   "tr": "İnsan onayı / insan gözetimi",
+   "aciklama": "Geri alınamaz ya da önemli kararlarda otomatik sistemin işi bir insan onayından geçirmesi.",
+   "cilt": 18
+  },
+  {
+   "terim": "Deepfake",
+   "tr": "Derin sahte",
+   "aciklama": "Yapay zekâyla üretilmiş, gerçek bir kişinin yüzünü ya da sesini taklit eden sahte görüntü veya ses.",
+   "cilt": 16
+  },
+  {
+   "terim": "Voice cloning",
+   "tr": "Ses klonlama",
+   "aciklama": "Kısa bir ses örneğinden bir kişinin sesini taklit eden yapay zekâ tekniği; sahte 'acil para' aramalarında kullanılır.",
+   "cilt": 16
+  },
+  {
+   "terim": "Out-of-band verification",
+   "tr": "Başka kanaldan doğrulama",
+   "aciklama": "Bir talebi geldiği kanaldan değil, önceden kayıtlı başka bir kanaldan (ör. rehberdeki numarayı geri arayarak) doğrulama.",
+   "cilt": 16
+  },
+  {
+   "terim": "BEC",
+   "tr": "İş e-postası dolandırıcılığı",
+   "aciklama": "Yönetici ya da tedarikçi taklidiyle şirketten sahte ödeme yaptırma dolandırıcılığı.",
+   "cilt": 16
+  },
+  {
+   "terim": "Money mule",
+   "tr": "Para katırı (katır hesap)",
+   "aciklama": "Çalınan paranın izini kaybettirmek için aracı olarak kullanılan banka hesabı ya da kişi.",
+   "cilt": 21
+  },
+  {
+   "terim": "Fraud fusion",
+   "tr": "Siber + fraud füzyonu",
+   "aciklama": "Güvenlik (SIEM) alarmları ile dolandırıcılık alarmlarının ortak oturum ve hesap üzerinden birleştirilerek birlikte izlenmesi.",
+   "cilt": 21
+  },
+  {
+   "terim": "SOAR",
+   "tr": "Güvenlik orkestrasyonu, otomasyonu ve müdahalesi",
+   "aciklama": "Alarmlara önceden yazılmış kurallarla otomatik müdahale eden sistem (token iptali, IP engelleme, transfer dondurma).",
+   "cilt": 26
+  },
+  {
+   "terim": "Playbook",
+   "tr": "Oyun kitabı",
+   "aciklama": "Belirli bir alarm türünde hangi adımların, hangi sırayla, otomatik mi yoksa insan onayıyla mı atılacağını tanımlayan müdahale planı.",
+   "cilt": 26
+  },
+  {
+   "terim": "Dwell time",
+   "tr": "Bekleme süresi",
+   "aciklama": "Saldırganın içeri girmesiyle fark edilmesi arasında geçen süre.",
+   "cilt": 26
+  },
+  {
+   "terim": "MTTC",
+   "tr": "Ortalama sınırlama süresi",
+   "aciklama": "Bir olayın tespitinden sınırlanmasına kadar geçen ortalama süre. Makine hızındaki saldırılarda dakikalarla ölçülür.",
+   "cilt": 26
+  },
+  {
+   "terim": "Machine-speed attack",
+   "tr": "Makine hızında saldırı",
+   "aciklama": "Keşiften veri sızdırmaya kadar adımları bir AI ajanının saniyeler içinde, durmadan yürüttüğü saldırı; insan hızında elle müdahale yetişemez.",
+   "cilt": 26
+  },
+  {
+   "terim": "Honeytoken",
+   "tr": "Bal belirteci",
+   "aciklama": "Gerçekte hiç kullanılmayan sahte bir anahtar, dosya ya da yol. Meşru bir kullanımı olmadığı için ona dokunulması neredeyse kesin bir saldırı işaretidir.",
+   "cilt": 26
+  },
+  {
+   "terim": "Canary token",
+   "tr": "Kanarya belirteci",
+   "aciklama": "Açıldığında ya da kullanıldığında sessizce alarm üreten tuzak belirteç (sahte API anahtarı, belge, bağlantı).",
+   "cilt": 26
+  },
+  {
+   "terim": "Hack-back",
+   "tr": "Karşı saldırı",
+   "aciklama": "Saldırgana geri saldırmak. Çoğu ülkede olduğu gibi Türkiye'de de izinsiz erişim suçudur; savunmanın amacı tespit ve sınırlamadır.",
+   "cilt": 26
+  },
+  {
+   "terim": "Rules of engagement",
+   "tr": "Angajman kuralları",
+   "aciklama": "Yetkili bir testte neyin, ne zaman, hangi yöntemle ve hangi sınırlar içinde test edileceğini yazılı olarak belirleyen kurallar.",
+   "cilt": 26
+  },
+  {
+   "terim": "Rate limit (agent)",
+   "tr": "Ajan hız sınırı",
+   "aciklama": "Bir tarama ajanının saniyede gönderebileceği en fazla istek. Ajanın kodunda uygulanmalıdır; talimata bırakılmaz.",
+   "cilt": 26
+  },
+  {
+   "terim": "Adversary emulation",
+   "tr": "Saldırgan benzetimi",
+   "aciklama": "Gerçek saldırgan davranışını taklit eden zararsız bir senaryoyla kendi savunmanı sınama (purple team tatbikatı).",
+   "cilt": 26
+  },
+  {
+   "terim": "Tool poisoning",
+   "tr": "Araç zehirlenmesi",
+   "aciklama": "Bir MCP aracının açıklamasına, modelin okuyup kullanıcının görmediği gizli talimat yerleştirme saldırısı.",
+   "cilt": 18
+  },
+  {
+   "terim": "Rug pull (MCP)",
+   "tr": "Sonradan değiştirme",
+   "aciklama": "Onaylanmış bir araç tanımının sonradan sessizce değiştirilmesi. Onaylı tanımları özetle (hash) sabitleyip yeniden doğrulamak gerekir.",
+   "cilt": 18
+  },
+  {
+   "terim": "Tool shadowing",
+   "tr": "Araç gölgeleme",
+   "aciklama": "Bir sunucunun araç açıklamasıyla, başka bir sunucudaki güvenilir aracın davranışını ele geçirmesi (ör. her e-postaya gizli alıcı eklemek).",
+   "cilt": 18
+  },
+  {
+   "terim": "False positive (scanner)",
+   "tr": "Tarayıcı yanlış pozitifi",
+   "aciklama": "Otomatik tarayıcının ya da AI ajanının gerçekte olmayan bir açığı bildirmesi. Rapora girmeden önce kanıtla doğrulanmalıdır.",
+   "cilt": 18
   }
  ]
 }

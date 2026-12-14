@@ -100,6 +100,7 @@ kurulumun sağlam olduğunu doğrular. İlerlemene dokunmaz.
   | `cevap <no> <cevabın>` | Cevap gönderir, örn. `cevap 2 FLAG{abc}` |
   | `ipucu <no>` | 3 kademeli ipucu (her kademe o görevin puanını biraz azaltır) |
   | `pes <no>` | Cevabı gösterir (puan yok, ama ilerlemen durmaz) |
+  | `kalfa <no>` | AI asistanın Kalfa bir cevap önerir (Cilt 18 · Bölüm 6 ya da dükkândan sonra). Kendinden emin konuşur ama bazen yanılır; doğrulamadan gönderme. Görevin puanını %25 azaltır |
   | `durum` | Rütbe ve ilerleme |
   | `sifirla` | Lab dosyalarını bozduysan aynı vakayı baştan kurar |
   | `not <metin>` | Kişisel bilgi bankana not ekler (altı ay sonra çok değerli olur) |
@@ -117,7 +118,16 @@ kurulumun sağlam olduğunu doğrular. İlerlemene dokunmaz.
   hikâye, farklı cevaplar.
 - **Olay Masası**: SOC masasında sınırsız vaka; öğrendiklerini pekiştirmek için.
   **Karışık pekiştirme** seçeneği, bitirdiğin görevlerden rastgele birini yepyeni bir vakayla açar.
-- İçerik: Bölüm 0 + 24 cilt, 119 görev bölümü, 900'den fazla soru. Cilt 6 ve Capstone savunma
+- **Yapay zekâ çağı (2.5.0):** Cilt 26 *Makine Hızında Savunma*: AI ajanlı sızmayı insandan ayırmak,
+  SOAR oyun kitabıyla otomatik müdahale, **kendi tarama ajanını yazmak** (kapsam, hız, kayıt ve insan
+  onayı kodda), AI ajanlarına **bal belirteci tuzakları** ve kapanışta **kırmızı ajan / mavi ajan
+  tatbikatı** (kendi tespitini ve oyun kitabını zararsız bir saldırı benzetimine karşı sınarsın).
+  Ayrıca deepfake ile acil transfer dolandırıcılığı (Cilt 16); gölge AI, AI çıktısını doğrulamak,
+  AI yönetişimi, MCP araç zehirlenmesi ve AI tarama ajanının bulgularını doğrulamak (Cilt 18);
+  siber + fraud füzyonu (Cilt 21). Olay Masası'na ve Hayat Modu'nun 3. Perdesine dört yeni vaka
+  ailesi, görev kabuğuna da **Kalfa** (bazen yanılan AI asistanı) eklendi.
+- İçerik: Bölüm 0 + 26 cilt, 143 görev bölümü, 1.100'den fazla soru; Olay Masası'nda 34 vaka ailesi.
+  Cilt 6 ve Capstone savunma
   odaklıdır (saldırganın izlerini okuma, kapıları kapatma). Uygulamalı saldırı pratiğinin tamamını
   **kendi laboratuvarında**, internete hiç çıkmadan yaparsın: oyunun Kali'nde çalıştırdığı
   savunmasız hedefler, Olay Masası vakaları ve Cilt 9'da kuracağın kendi atış poligonun

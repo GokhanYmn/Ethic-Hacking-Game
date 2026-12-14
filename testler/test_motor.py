@@ -281,6 +281,48 @@ class KabukAkisiTestleri(unittest.TestCase):
         self.assertFalse(d["ilk_ipucusuz"])
         self.assertGreater(self.kayit()["xp"], 100)
 
+    def test_kalfa_akis(self):
+        """Kalfa kilitliyken çalışmaz; açılınca öneri verir, puanı keser, yanlışı gönderene uyarır."""
+        self.hy("gorev")
+        p = self.hy("kalfa", "2")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("henüz", p.stdout)
+        yol = Path(self.ortam["HY_EV"]) / "kayit.json"
+        veri = self.kayit()
+        veri.setdefault("yasam", {})["ekipman"] = ["kalfa"]
+        yol.write_text(json.dumps(veri), encoding="utf-8")
+
+        os.environ["HY_LAB_KOKU"] = self.ortam["HY_LAB_KOKU"]
+        from hy.motor import kalfa
+        from hy.motor.kabuk import lab_kur
+        from hy.motor.seviye import seviye_al
+        sv = seviye_al("c01b02")
+        s = sv.senaryo(self.kayit()["seviyeler"]["c01b02"]["tohum"])
+        lab = lab_kur(sv, s)
+        cozum = sv.coz(lab, s)
+        oneriler = {no: kalfa.oneri(sv, g, k.Baglam(s, lab, no, lab)) for no, g in enumerate(sv.gorevler, 1)}
+        destekli = [no for no, o in oneriler.items() if o["destek"]]
+        self.assertTrue(destekli)
+
+        no = destekli[0]
+        p = self.hy("kalfa", str(no), girdi="e\n")
+        self.assertIn("KALFA", p.stdout)
+        self.assertIn(oneriler[no]["oneri"].split(")")[0], p.stdout)
+        self.assertEqual(self.kayit()["seviyeler"]["c01b02"]["kalfa"][str(no)]["oneri"], oneriler[no]["oneri"])
+        p = self.hy("cevap", str(no), str(cozum[no]))
+        self.assertEqual(p.returncode, 0, p.stdout)
+        coz = self.kayit()["seviyeler"]["c01b02"]["cozulen"][str(no)]
+        self.assertTrue(coz["kalfa"])
+        self.assertEqual(coz["puan"], max(1, round(sv.gorevler[no - 1].puan * (1 - kalfa.KESINTI))))
+
+        yanlis = [n for n in destekli[1:] if not oneriler[n]["dogru"]]
+        if yanlis:
+            n = yanlis[0]
+            self.hy("kalfa", str(n), girdi="e\n")
+            p = self.hy("cevap", str(n), oneriler[n]["oneri"])
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("KALFA YANILDI", p.stdout)
+
     def test_zor_modda_tespit_ve_avlanma(self):
         """Zor modda çok yanlış deneme tespit metresini doldurur; savunma hedefi döndürür."""
         self.hy("ayar", "zorluk", "zor")
@@ -387,6 +429,46 @@ class YasamTestleri(unittest.TestCase):
     def test_teaser_gercek_olay(self):
         for e in self.y.ISLER.values():
             self.assertTrue(self.y._teaser(e["sv"]))            # her ailede gerçek-hayat bağı var
+
+
+
+class KalfaTestleri(unittest.TestCase):
+    """Kalfa (AI asistanı): doğru öneri kontrolden geçer, yanlış öneri reddedilir, öneri deterministiktir."""
+
+    def setUp(self):
+        self.gecici = tempfile.TemporaryDirectory()
+        os.environ["HY_LAB_KOKU"] = str(Path(self.gecici.name) / "lab")
+        os.environ["HY_EV"] = str(Path(self.gecici.name) / "ev")
+
+    def tearDown(self):
+        self.gecici.cleanup()
+
+    def test_oneriler_tutarli(self):
+        from hy.motor import kalfa
+        from hy.motor.kabuk import lab_kur
+        from hy.motor.seviye import tum_seviyeler
+        secili = os.environ.get("HY_TEST_SEVIYE")
+        seviyeler = tum_seviyeler()
+        if secili:
+            seviyeler = {x: seviyeler[x] for x in secili.split(",") if x}
+        destek = yanlis = 0
+        for kimlik, sv in seviyeler.items():
+            s = sv.senaryo(1)
+            lab = lab_kur(sv, s, zorla=True)
+            for no, g in enumerate(sv.gorevler, 1):
+                b = k.Baglam(s, lab, no, lab)
+                o = kalfa.oneri(sv, g, b)
+                if not o["destek"]:
+                    continue
+                destek += 1
+                yanlis += not o["dogru"]
+                with self.subTest(seviye=kimlik, gorev=no, oneri=o["oneri"]):
+                    self.assertEqual(g.kontrol.dogrula(o["oneri"], b).dogru, o["dogru"])
+                    self.assertEqual(kalfa.oneri(sv, g, b), o)                # tekrar sormak değiştirmez
+                    self.assertTrue(kalfa.ayni_mi(g, o["oneri"], o["oneri"]))
+        self.assertGreater(destek, 0)
+        if not secili:   # Kalfa gerçekten ara sıra yanılmalı (halüsinasyon dersi)
+            self.assertGreater(yanlis / destek, 0.15)
 
 
 if __name__ == "__main__":
