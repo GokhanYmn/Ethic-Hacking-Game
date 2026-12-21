@@ -31,6 +31,7 @@ CILTLER = {
     24: "Capstone: Uçtan Uca Senaryolar",
     25: "Endüstriyel Kontrol Sistemleri (OT/ICS)",
     26: "Makine Hızında Savunma",
+    27: "Rapor ve İletişim",
 }
 
 CEKIRDEK_SON = 10   # 1-10 sırayla; 11+ çekirdek bitince serbest sırayla

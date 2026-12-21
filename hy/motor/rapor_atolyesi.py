@@ -2,7 +2,8 @@
 
 Oyuncuya bir senaryo + ham bulgular verilir; oyuncu raporu bölüm bölüm doldurur. Serbest
 metinler puanlanmaz (rapor yazımı beceridir) ama her bölümden sonra ÖRNEK cevap gösterilir;
-risk seviyesi seçimleri kontrol edilir. Dolu rapor dosyaya kaydedilir. Amaç: yatkınlık.
+risk seviyesi seçimleri kontrol edilir. Örnekli pekiştirme: zayıf bir bulguyu güçlendirme ve
+yeniden test (retest) notu adımları da vardır. Senaryolar `rapor_senaryolari` modülünden gelir.
 """
 from __future__ import annotations
 
@@ -11,103 +12,21 @@ import time
 
 from hy.motor import arayuz as ui
 from hy.motor.kayit import lab_koku
-
-# TSE risk derecelendirme ölçeği (a en yüksek). Sınavdaki ölçekle birebir.
-RISKLER = [
-    ("a", "🔴 Aşırı Yüksek (13-15)"),
-    ("b", "🟠 Yüksek (10-12)"),
-    ("c", "🟡 Yükselmiş (7-9)"),
-    ("d", "🔵 Orta (4-6)"),
-    ("e", "🟢 Düşük (1-3)"),
-]
-RISK_AD = dict(RISKLER)
-
-SENARYOLAR = [
-    {
-        "hedef": "saglik-portal.lab",
-        "alan": "Web Uygulaması ve Veritabanları",
-        "baglam": "Küçük bir sağlık kuruluşunun hasta portalı (gri kutu). Hasta kişisel/sağlık verisi işliyor.",
-        "ozet_model": "Portalda biri kritik üç açık bulundu. Varsayılan yönetici parolası hâlâ "
-                      "aktif ve tüm hasta kayıtlarına erişim veriyor; acilen kapatılmalı. Uygulama "
-                      "bu açık giderilmeden kullanılmamalıdır.",
-        "bulgular": [
-            {"baslik": "Varsayılan yönetici parolası aktif",
-             "gozlem": "admin / admin ile yönetici paneline girildi; tüm hasta kayıtları görüntülendi.",
-             "risk": "a",
-             "risk_neden": "Doğrudan tüm hasta (kişisel + sağlık) verisine erişim = felaket düzeyi etki.",
-             "cozum_model": "Varsayılan parolayı güçlü ve benzersiz bir parolayla değiştir; ilk girişte "
-                            "parola değişimini zorunlu kıl; yönetici paneline çok-faktörlü doğrulama ekle."},
-            {"baslik": "/uploads dizininde veritabanı yedeği açık",
-             "gozlem": "Dizin listeleme açık; 'uploads/yedek_2027.sql' kimlik doğrulama olmadan indirildi.",
-             "risk": "b",
-             "risk_neden": "Yedek hassas veri içerir, ancak erişim için dosyayı bulmak gerekir; yine de yüksek.",
-             "cozum_model": "Dizin listelemeyi kapat; yedekleri web kök dizininin dışında sakla; erişimi "
-                            "kimlik doğrulamayla sınırla."},
-            {"baslik": "Giriş ekranında deneme sınırı (rate-limit) yok",
-             "gozlem": "100 hatalı giriş denemesi engellenmedi; otomatik parola denemesi mümkün.",
-             "risk": "d",
-             "risk_neden": "Saldırıyı kolaylaştırır ama tek başına doğrudan erişim sağlamaz.",
-             "cozum_model": "Başarısız denemeye hız sınırı + geçici hesap kilidi + CAPTCHA ekle; şüpheli "
-                            "giriş denemelerini logla."},
-        ],
-    },
-    {
-        "hedef": "depo-sunucu.lab",
-        "alan": "Ağ ve Sistem Altyapısı",
-        "baglam": "Bir lojistik firmasının iç depo sunucusu (ağ/sistem sızma testi).",
-        "ozet_model": "Sunucuda zayıf SSH parolası kırılarak root erişimi elde edildi; bu, sunucunun "
-                      "tamamen ele geçirilmesi demektir ve acil müdahale gerektirir. Ayrıca güncellenmemiş "
-                      "bir servis ve gereksiz açık bir servis tespit edildi.",
-        "bulgular": [
-            {"baslik": "Zayıf SSH parolası → root",
-             "gozlem": "'yonetici' kullanıcısının parolası sözlük saldırısıyla kırıldı; sudo ile root'a yükseltildi.",
-             "risk": "a",
-             "risk_neden": "Sunucunun tam kontrolü ele geçirildi = en yüksek etki.",
-             "cozum_model": "Güçlü parola politikası + SSH anahtarıyla kimlik doğrulama; parola girişini kapat; "
-                            "fail2ban kur; sudo yetkisini sınırla."},
-            {"baslik": "Güncellenmemiş servis (bilinen CVE)",
-             "gozlem": "Açık bir serviste, bilinen bir güvenlik açığına sahip eski bir sürüm tespit edildi.",
-             "risk": "b",
-             "risk_neden": "İstismar edilebilir bilinen açık, ancak hemen root vermedi.",
-             "cozum_model": "Servisi güncel sürüme yükselt; düzenli bir yama yönetimi süreci kur."},
-            {"baslik": "Anonim FTP açık",
-             "gozlem": "Anonim FTP erişimi açık; yalnızca genel, hassas olmayan dosyalar görüldü.",
-             "risk": "e",
-             "risk_neden": "Hassas veri yok; yine de gereksiz bir saldırı yüzeyi.",
-             "cozum_model": "Gerekmiyorsa anonim FTP'yi kapat; gerekiyorsa salt-okunur ve izole bir dizinle sınırla."},
-        ],
-    },
-]
+from hy.motor.rapor_senaryolari import (RISK_AD, RISKLER, SENARYOLAR, _genel_risk,  # noqa: F401
+                                        rapor_olustur)
 
 
-def _genel_risk(harfler: list) -> str:
-    sira = "abcde"
-    return min((h for h in harfler if h in sira), key=sira.index, default="e")
+def _zayif_bulgu(b: dict) -> str:
+    """Bulgunun kasıtlı zayıf (belirsiz, kanıtsız) bir yazımı."""
+    return f"{b['baslik']} ile ilgili bir sorun görünüyor. Güvenlik açısından düzeltilmesi iyi olur."
 
 
-def rapor_olustur(sen: dict, cevaplar: dict) -> str:
-    """Oyuncunun girdilerinden dolu bir rapor metni (markdown) üretir. Saf fonksiyon."""
-    genel = _genel_risk([b["risk"] for b in cevaplar["bulgular"]])
-    satirlar = [
-        f"# Sızma Testi Raporu — {sen['hedef']}",
-        f"_(Rapor Atölyesi provası · {time.strftime('%Y-%m-%d')})_",
-        "",
-        "## A. Yönetici Özeti",
-        f"- Hedef / alan: {sen['hedef']} ({sen['alan']})",
-        f"- Genel Risk: {RISK_AD.get(genel, genel)}",
-        f"- Genel değerlendirme: {cevaplar.get('ozet') or '(boş)'}",
-        "",
-        "## B. Bulgular",
-    ]
-    for i, (b, c) in enumerate(zip(sen["bulgular"], cevaplar["bulgular"]), 1):
-        satirlar += [
-            f"### {i}. {b['baslik']}",
-            f"- Risk: {RISK_AD.get(c['risk'], c['risk'])}",
-            f"- Gözlem / etki: {b['gozlem']}",
-            f"- Çözüm önerisi: {c['cozum'] or '(boş)'}",
-            "",
-        ]
-    return "\n".join(satirlar)
+def _guclu_bulgu(b: dict) -> str:
+    """Aynı bulgunun güçlü, eksiksiz yazımı (model)."""
+    return (f"Başlık: {b['baslik']}\n"
+            f"Önem: {RISK_AD.get(b['risk'], b['risk'])}  (neden: {b['risk_neden']})\n"
+            f"Kanıt/Gözlem: {b['gozlem']}\n"
+            f"Çözüm: {b['cozum_model']}")
 
 
 def _kaydet(metin: str, sen: dict):
@@ -169,6 +88,31 @@ Serbest metinler puanlanmaz (rapor yazımı beceridir); **risk seçimlerin** kon
             cevaplar["bulgular"] += [{"risk": x["risk"], "cozum": ""} for x in sen["bulgular"][i:]]
             break
 
+    # Zayıf → Güçlü: en önemli bulguyu güçlendirme (örnekli)
+    agir = min(sen["bulgular"], key=lambda x: "abcde".index(x["risk"]))
+    ui.temizle()
+    print(ui.baslik_cubugu("Zayıf → Güçlü Bulgu", "mor"))
+    print(ui.md("Bir stajyer bu bulguyu şöyle yazmış. Sorun ne? Sen daha iyisini yaz:"))
+    print(ui.kutu("ZAYIF BULGU", _zayif_bulgu(agir)))
+    print(ui.md("Bu yazım **belirsiz** (hangi varlık?), **kanıtsız** (nasıl doğrulandı?) ve "
+                "**eyleme dönük değil** (çözüm yok). İyi bir bulgu: başlık + önem + kanıt + etki + çözüm."))
+    ui.sor("\n  Senin güçlü yazımın (tek satır yeter): ")
+    print("\n" + ui.kutu("ÖRNEK GÜÇLÜ BULGU", _guclu_bulgu(agir), "yesil"))
+    if not ui.bekle():
+        return
+
+    # İki kitle: aynı bulgu, yönetici vs mühendis
+    ui.temizle()
+    print(ui.baslik_cubugu("İki Kitle: Yönetici ve Mühendis", "mor"))
+    print(ui.md(f"**Bulgu:** {agir['baslik']}\n\nAynı bulguyu iki okuyucuya ayrı dille anlatırsın."))
+    ui.sor("\n  Yöneticiye (teknik değil, risk odaklı) bir cümle: ")
+    print("\n" + ui.kutu("ÖRNEK — YÖNETİCİYE",
+                         f"{agir['risk_neden']} Bu yüzden öncelik: {'acil' if agir['risk'] in 'ab' else 'planlı'}.",
+                         "yesil"))
+    print(ui.kutu("ÖRNEK — MÜHENDİSE (çözüm)", agir["cozum_model"], "yesil"))
+    if not ui.bekle():
+        return
+
     # Kök neden mini-soru
     ui.temizle()
     print(ui.baslik_cubugu("Kök Neden", "mor"))
@@ -177,6 +121,26 @@ Serbest metinler puanlanmaz (rapor yazımı beceridir); **risk seçimlerin** kon
         print(ui.basari("Doğru. Kök neden çoğu zaman güvenli kodlama ya da yapılandırma eksikliğidir."))
     else:
         print(ui.hata("Hayır — kök neden çoğu zaman güvenli kodlama/yapılandırma eksikliğidir, yama değil."))
+    ui.bekle()
+
+    # Yeniden test (retest) notu — örnekli
+    ui.temizle()
+    print(ui.baslik_cubugu("Yeniden Test (Retest) Notu", "mor"))
+    print(ui.md("Müşteri düzelttiğini söyledi. İyi bir rapor **düzeldiğini varsaymaz, doğrular**. "
+                "Yeniden test notu kısa ve kanıta dayalıdır:"))
+    print(ui.kutu("ÖRNEK RETEST NOTU",
+                  f"Bulgu: {agir['baslik']}\n"
+                  f"Durum: Düzeltildi\n"
+                  f"Doğrulama: Aynı adım tekrarlandı; erişim/işlem artık reddediliyor (kanıt ekte).\n"
+                  f"Kalan risk: Yok / düşük.", "yesil"))
+    print(ui.md("Senaryo: aynı açık yeniden denendiğinde **hâlâ çalışıyor**. Durumu ne yazarsın?"))
+    print("    a) Düzeltildi\n    b) Düzeltilmedi\n    c) Kısmen")
+    dr = (ui.sor("\n  Seçimin (a-c): ").lower() + " ")[0]
+    if dr == "b":
+        print(ui.basari("Doğru — hâlâ çalışıyorsa 'Düzeltilmedi'. Söze değil, teste güven."))
+    else:
+        print(ui.hata("Açık hâlâ çalışıyorsa durum 'Düzeltilmedi'dir; müşterinin beyanı yeterli değil."))
+    ui.bekle()
 
     # Raporu kaydet + XP
     metin = rapor_olustur(sen, cevaplar)

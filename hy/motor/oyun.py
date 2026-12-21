@@ -145,6 +145,23 @@ def _gorev_listesi(sv, d, senaryo, lab, kayit=None) -> None:
           + ui.r("ipucu <no>", "camgobegi") + ui.r(" · pes <no> · gorev · durum · sifirla · lab · cik", "gri"))
 
 
+_KOPRU_ONBELLEK = {}
+
+
+def _kopru(kimlik: str, cilt: int):
+    """Seviye için önerilen dış lab (PortSwigger/THM) kaydı; yoksa None."""
+    if "veri" not in _KOPRU_ONBELLEK:
+        try:
+            import json
+            yol = Path(__file__).resolve().parents[1] / "veri" / "kopru.json"
+            _KOPRU_ONBELLEK["veri"] = json.loads(yol.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _KOPRU_ONBELLEK["veri"] = {}
+    veri = _KOPRU_ONBELLEK["veri"]
+    return (veri.get("bolumler", {}).get(kimlik)
+            or veri.get("ciltler", {}).get(str(cilt)))
+
+
 def cmd_gorev(args) -> int:
     kayit, sv, d, senaryo, lab = _kabuk_baglami()
     _gorev_listesi(sv, d, senaryo, lab, kayit)
@@ -217,6 +234,12 @@ def _seviye_bitis_kontrol(kayit: Kayit, sv, d, senaryo) -> None:
         print(ui.kutu("HACKER GÖZÜYLE", yer_tut(sv.kapanis, senaryo)))
     if sv.gercek_hayat:
         print(ui.kutu("GERÇEK HAYATTA", yer_tut(sv.gercek_hayat, senaryo)))
+    if not sv.olay_masasi:
+        kp = _kopru(sv.kimlik, sv.cilt)
+        if kp:
+            print(ui.kutu("SIRADA — GERÇEK LAB",
+                          f"**{kp['tur']}: {kp['ad']}**\n{kp.get('not', '')}\n{kp.get('url', '')}\n\n"
+                          "Oyunda öğrendiğini gerçek araçla pekiştir; saldırı yalnızca bu lab'ın kendi hedefine."))
     print(ui.bilgi("Menüye dönmek için `cik` yaz. Aynı beceriyi başka bir vakada pekiştirmek "
                    "istersen menüden **Yeni vaka**'yı seç.".replace("`", "").replace("**", "")))
 
@@ -969,12 +992,17 @@ Takıldığın bir terim ya da komut mu var? Burada ara.
 
 - `s <kelime>` — sözlükte terim ara ({len(basvuru.terimler())} terim)
 - `k <kelime>` — komut başvurusunda ara ({len(basvuru.komutlar())} komut)
+- `t` — tekrar destesi (yanlış kavramlar + sözlük kartları)
 - `n` — not defterim
 - `q` — geri
 """))
         g = ui.sor("  > ").strip()
         if g.lower() in ("q", ""):
             return
+        if g.lower() == "t":
+            from hy.motor import tekrar
+            tekrar.tekrar_destesi(kayit)
+            continue
         if g.lower() == "n":
             ui.temizle()
             cmd_not([])

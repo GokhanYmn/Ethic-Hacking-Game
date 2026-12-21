@@ -126,7 +126,15 @@ kurulumun sağlam olduğunu doğrular. İlerlemene dokunmaz.
   AI yönetişimi, MCP araç zehirlenmesi ve AI tarama ajanının bulgularını doğrulamak (Cilt 18);
   siber + fraud füzyonu (Cilt 21). Olay Masası'na ve Hayat Modu'nun 3. Perdesine dört yeni vaka
   ailesi, görev kabuğuna da **Kalfa** (bazen yanılan AI asistanı) eklendi.
-- İçerik: Bölüm 0 + 26 cilt, 143 görev bölümü, 1.100'den fazla soru; Olay Masası'nda 34 vaka ailesi.
+- **Tespit ve rapor (2.6.0):** Cilt 26'ya *AI Ajanına Tespit Kuralı Yaz* — oyunun verdiği tespit
+  motoruna **bildirimsel kurallar** (eşik, ardışık, korelasyon) yazarak makine hızındaki ajanı
+  yakalar, aynı gece hızlı istek atan masum tarayıcıya yanlış pozitif vermezsin (*tek sinyal
+  yetmez*). Yeni **Cilt 27 *Rapor ve İletişim***: zayıf bulguyu güçlendirme, mükerrer birleştirme,
+  yeniden test (retest) notu ve *ajan olayından rapora* capstone — hepsi örnekli. Ayrıca süreli/
+  süresiz **Deneme Sınavı** modu, **Tekrar destesi** (yanlış kavramlar + sözlük kartları) ve bölüm
+  bitişinde **PortSwigger/TryHackMe köprüsü** (sırada hangi gerçek lab). Rapor Atölyesi'ne yeni
+  senaryolar ve *zayıf → güçlü* adımı eklendi.
+- İçerik: Bölüm 0 + 27 cilt, 149 görev bölümü, 1.150'den fazla soru; Olay Masası'nda 34 vaka ailesi.
   Cilt 6 ve Capstone savunma
   odaklıdır (saldırganın izlerini okuma, kapıları kapatma). Uygulamalı saldırı pratiğinin tamamını
   **kendi laboratuvarında**, internete hiç çıkmadan yaparsın: oyunun Kali'nde çalıştırdığı

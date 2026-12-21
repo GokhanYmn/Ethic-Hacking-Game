@@ -1,0 +1,29 @@
+{
+  "aciklama": "Oyun bölümlerini ücretsiz, meşru dış laboratuvarlara bağlar: oyunda öğrendiğin beceriyi gerçek araçlarla (PortSwigger Web Security Academy, TryHackMe) pekiştir. Bu bağlantılar yönlendirmedir; saldırı yalnızca o laboratuvarların kendi hedeflerine yapılır.",
+  "ciltler": {
+    "1": {"tur": "TryHackMe", "ad": "Linux Fundamentals", "url": "https://tryhackme.com", "not": "Komut satırını gerçek bir makinede pekiştir."},
+    "2": {"tur": "TryHackMe", "ad": "Network Security (Nmap)", "url": "https://tryhackme.com", "not": "Nmap ile canlı bir hedefte port/servis keşfi."},
+    "4": {"tur": "TryHackMe", "ad": "Content Discovery / Passive Recon", "url": "https://tryhackme.com", "not": "Keşif becerini gerçek araçlarla uygula."},
+    "5": {"tur": "PortSwigger", "ad": "Web Security Academy", "url": "https://portswigger.net/web-security", "not": "Web açıklarını ücretsiz, yasal lab'larda sömür."},
+    "6": {"tur": "TryHackMe", "ad": "Metasploit + Privilege Escalation", "url": "https://tryhackme.com", "not": "Sızma ve yetki yükseltmeyi canlı makinede dene."},
+    "7": {"tur": "TryHackMe", "ad": "Intro to SOC / Blue", "url": "https://tryhackme.com", "not": "Savunma ve log analizini mavi takım odalarında pekiştir."},
+    "11": {"tur": "TryHackMe", "ad": "Active Directory Basics", "url": "https://tryhackme.com", "not": "AD saldırı yüzeyini gerçek bir ortamda gör."},
+    "19": {"tur": "PortSwigger", "ad": "API testing", "url": "https://portswigger.net/web-security/api-testing", "not": "API açıklarını yasal lab'larda test et."}
+  },
+  "bolumler": {
+    "c05b01": {"tur": "PortSwigger", "ad": "Burp Suite: isteği yakalama", "url": "https://portswigger.net/web-security/essential-skills", "not": "Formun gittiği isteği Burp ile yakala."},
+    "c05b02": {"tur": "PortSwigger", "ad": "Burp Suite ile trafiği durdurma", "url": "https://portswigger.net/web-security/essential-skills", "not": "Burp bileşenlerini canlı kullan."},
+    "c05b03": {"tur": "PortSwigger", "ad": "Access control vulnerabilities", "url": "https://portswigger.net/web-security/access-control", "not": "IDOR dahil erişim kontrolü açıklarını sömür."},
+    "c05b04": {"tur": "PortSwigger", "ad": "SQL injection", "url": "https://portswigger.net/web-security/sql-injection", "not": "Tek tırnakla sezdiğin SQLi'yi gerçek lab'da çöz."},
+    "c05b05": {"tur": "PortSwigger", "ad": "Cross-site scripting (XSS)", "url": "https://portswigger.net/web-security/cross-site-scripting", "not": "Yansıyan parametreyi XSS lab'ında dene."},
+    "c05b06": {"tur": "PortSwigger", "ad": "Access control (IDOR)", "url": "https://portswigger.net/web-security/access-control/idor", "not": "Başkasının kaydına erişimi lab'da göster."},
+    "c19b01": {"tur": "PortSwigger", "ad": "API testing", "url": "https://portswigger.net/web-security/api-testing", "not": "API rollerini ve yetkilerini test et."},
+    "c19b02": {"tur": "PortSwigger", "ad": "Information disclosure", "url": "https://portswigger.net/web-security/information-disclosure", "not": "Kodlama/şifreleme ayrımını açık veriyle gör."},
+    "c19b03": {"tur": "PortSwigger", "ad": "API testing (kapsam)", "url": "https://portswigger.net/web-security/api-testing", "not": "Kapsamı okuyup API uçlarını haritala."},
+    "c06b02": {"tur": "TryHackMe", "ad": "Metasploit: Introduction", "url": "https://tryhackme.com", "not": "Yardımcı modülleri canlı kullan."},
+    "c06b04": {"tur": "TryHackMe", "ad": "Linux Privilege Escalation", "url": "https://tryhackme.com", "not": "Riskli sudo'yu gerçek makinede yükselt."},
+    "c06b05": {"tur": "TryHackMe", "ad": "Windows Privilege Escalation", "url": "https://tryhackme.com", "not": "Riskli ayrıcalıkları Windows'ta dene."},
+    "c02b03": {"tur": "TryHackMe", "ad": "Nmap", "url": "https://tryhackme.com", "not": "Açık kapıları canlı bir hedefte tara."},
+    "c11b01": {"tur": "TryHackMe", "ad": "Active Directory Basics", "url": "https://tryhackme.com", "not": "Forest/domain/OU yapısını gerçek AD'de gör."}
+  }
+}

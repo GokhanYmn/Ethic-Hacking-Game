@@ -29,6 +29,8 @@ _BOS = {
     "rozetler": {},
     "istatistik": {"dogru": 0, "yanlis": 0, "ipucu": 0, "pes": 0, "olay": 0, "olay_seri": 0, "tespit": 0},
     "seri": {"son_gun": None, "gun_sayisi": 0, "en_uzun": 0, "sinav_en_iyi": 0},
+    "deneme_sinavi": [],   # [{"tarih","senaryo","sureli","puan","dk"}] — Deneme Sınavı geçmişi
+    "tekrar": {},          # {"cXXbYY:no": "YYYY-MM-DD"} — Tekrar destesinde son görülme
 }
 
 

@@ -228,6 +228,16 @@ Selin kahvesini bırakıyor: "Biz alarmı okuyup toplantı yapana kadar onlar i�
 olur. Bu bölgede makine hızındaki saldırıyı tanımayı ve müdahalenin bir kısmını
 otomatiğe bağlamayı öğreneceksin. Ama hangi kararın insanda kalacağını da."
 """,
+    27: """
+Selin masaya iki rapor koyuyor. "İkisi de aynı testten çıktı. Biri işe yaradı — müşteri
+ertesi sabah düzeltmeye başladı. Diğeri bir çekmecede unutuldu. Aradaki fark teknikte değil,
+yazımdaydı."
+
+"Burada işin özünü öğreneceksin: bulduğun açığı değere çevirmek. Zayıf bir bulguyu
+güçlendirmek, mükerrerleri birleştirmek, düzeltmeyi yeniden testle doğrulamak ve aynı bulguyu
+yöneticiyle mühendise ayrı dille anlatmak. En iyi hack, anlatamadığın hack'tir — müşteri için
+hiç olmamış sayılır."
+""",
 })
 
 

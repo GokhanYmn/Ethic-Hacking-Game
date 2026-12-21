@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+# Basit tespit motoru: kurallar + olay akisi -> ALARM satirlari.
+#
+# Kullanim:  python3 tespit_motoru.py kurallar.json < olaylar.jsonl
+#
+# Her olay bir JSON satiridir (olaylar.jsonl):
+#   {"sn": <saniye>, "ip": "...", "tur": "http"|"auth"|"yetki", "yol": "...",
+#    "sonuc": <kod/durum>, "hesap": "..."}
+#
+# Kurallar (kurallar.json -> {"kurallar": [ ... ]}):
+#   esik:        bir pencerede filtreye uyan olay sayisi esigi asarsa alarm
+#     {"ad","tur":"esik","olay_turu":"http","sonuc":<ops>,"yol_icerir":<ops>,
+#      "pencere_sn":N,"esik":N,"onem":"orta"}
+#   ardisik:     ayni IP'den pencerede N FARKLI hesaba uyan olay olursa alarm
+#     {"ad","tur":"ardisik","olay_turu":"auth","sonuc":"basarisiz",
+#      "pencere_sn":N,"farkli_hesap":N,"onem":"yuksek"}
+#   korelasyon:  ayni IP icin birkac alt kural pencerede BIRLIKTE tetiklenirse alarm
+#     {"ad","tur":"korelasyon","gerekli":["ad1","ad2"],"pencere_sn":N,"onem":"kritik"}
+#
+# Cikti:  ALARM <ip> <onem> <ad>    (ip + kural basina bir kez, ilk tetik sirasiyla)
+# Bozuk/eksik kural atlanir (uyari stderr'e yazilir); motor cokmemelidir.
+import json
+import sys
+
+
+def olaylari_oku(akis):
+    olaylar = []
+    for satir in akis:
+        satir = satir.strip()
+        if not satir:
+            continue
+        try:
+            o = json.loads(satir)
+        except ValueError:
+            continue
+        if isinstance(o, dict) and "ip" in o and "sn" in o:
+            olaylar.append(o)
+    olaylar.sort(key=lambda o: o.get("sn", 0))
+    return olaylar
+
+
+def _uyar(ad, mesaj):
+    sys.stderr.write("Kural '" + str(ad) + "': " + mesaj + "\n")
+
+
+def _uyan_mi(o, kural):
+    if o.get("tur") != kural.get("olay_turu"):
+        return False
+    if "sonuc" in kural and str(o.get("sonuc")) != str(kural["sonuc"]):
+        return False
+    if kural.get("yol_icerir") and kural["yol_icerir"] not in str(o.get("yol", "")):
+        return False
+    return True
+
+
+def esik_tetik(olaylar, kural):
+    # {ip: ilk_tetik_sn}. Kayan pencere; esigi ilk asan ani verir.
+    try:
+        pencere = int(kural["pencere_sn"])
+        esik = int(kural["esik"])
+    except (KeyError, ValueError, TypeError):
+        _uyar(kural.get("ad", "?"), "esik/pencere_sn sayi olmali")
+        return {}
+    ip_olaylar = {}
+    for o in olaylar:
+        if _uyan_mi(o, kural):
+            ip_olaylar.setdefault(o["ip"], []).append(o["sn"])
+    tetik = {}
+    for ip, sanlar in ip_olaylar.items():
+        sanlar.sort()
+        bas = 0
+        for son in range(len(sanlar)):
+            while sanlar[son] - sanlar[bas] >= pencere:
+                bas += 1
+            if son - bas + 1 >= esik:
+                tetik[ip] = sanlar[son]
+                break
+    return tetik
+
+
+def ardisik_tetik(olaylar, kural):
+    # {ip: ilk_tetik_sn}. Pencerede N farkli 'hesap' uyan olay gorurse tetik.
+    try:
+        pencere = int(kural["pencere_sn"])
+        gereken = int(kural["farkli_hesap"])
+    except (KeyError, ValueError, TypeError):
+        _uyar(kural.get("ad", "?"), "farkli_hesap/pencere_sn sayi olmali")
+        return {}
+    ip_olaylar = {}
+    for o in olaylar:
+        if _uyan_mi(o, kural):
+            ip_olaylar.setdefault(o["ip"], []).append((o["sn"], str(o.get("hesap", ""))))
+    tetik = {}
+    for ip, kayit in ip_olaylar.items():
+        kayit.sort()
+        bas = 0
+        sayac = {}
+        for son in range(len(kayit)):
+            h = kayit[son][1]
+            sayac[h] = sayac.get(h, 0) + 1
+            while kayit[son][0] - kayit[bas][0] >= pencere:
+                eski = kayit[bas][1]
+                sayac[eski] -= 1
+                if sayac[eski] == 0:
+                    del sayac[eski]
+                bas += 1
+            if len(sayac) >= gereken:
+                tetik[ip] = kayit[son][0]
+                break
+    return tetik
+
+
+def korelasyon_tetik(kural, alt_tetikler):
+    # {ip: tetik_sn}. 'gerekli' alt kurallarin hepsi ayni IP'de pencerede birlikte tetiklenirse.
+    try:
+        pencere = int(kural["pencere_sn"])
+    except (KeyError, ValueError, TypeError):
+        _uyar(kural.get("ad", "?"), "pencere_sn sayi olmali")
+        return {}
+    gerekli = kural.get("gerekli") or []
+    if not isinstance(gerekli, list) or len(gerekli) < 2:
+        _uyar(kural.get("ad", "?"), "gerekli en az iki kural adi icermeli")
+        return {}
+    for ad in gerekli:
+        if ad not in alt_tetikler:
+            _uyar(kural.get("ad", "?"), "gerekli kural '" + str(ad) + "' tanimli degil ya da tetiklenmiyor")
+    kumeler = [set(alt_tetikler.get(ad, {})) for ad in gerekli]
+    tetik = {}
+    ortak = set.intersection(*kumeler) if kumeler else set()
+    for ip in ortak:
+        zamanlar = [alt_tetikler[ad][ip] for ad in gerekli]
+        if max(zamanlar) - min(zamanlar) <= pencere:
+            tetik[ip] = max(zamanlar)
+    return tetik
+
+
+def _onem_of(kurallar, ad):
+    for k in kurallar:
+        if isinstance(k, dict) and k.get("ad") == ad:
+            return k.get("onem", "orta")
+    return "orta"
+
+
+def calistir(olaylar, kurallar):
+    alt_tetikler = {}          # ad -> {ip: sn}  (esik ve ardisik)
+    korelasyonlar = []
+    alarmlar = []              # (sn, ip, onem, ad)
+    for k in kurallar:
+        if not isinstance(k, dict) or "ad" not in k:
+            continue
+        tur = k.get("tur")
+        if tur == "esik":
+            alt_tetikler[k["ad"]] = esik_tetik(olaylar, k)
+        elif tur == "ardisik":
+            alt_tetikler[k["ad"]] = ardisik_tetik(olaylar, k)
+        elif tur == "korelasyon":
+            korelasyonlar.append(k)
+        else:
+            _uyar(k.get("ad", "?"), "bilinmeyen tur: " + str(tur))
+    for ad, tetik in alt_tetikler.items():
+        onem = _onem_of(kurallar, ad)
+        for ip, sn in tetik.items():
+            alarmlar.append((sn, ip, onem, ad))
+    for k in korelasyonlar:
+        for ip, sn in korelasyon_tetik(k, alt_tetikler).items():
+            alarmlar.append((sn, ip, k.get("onem", "kritik"), k["ad"]))
+    alarmlar.sort(key=lambda a: (a[0], a[1], a[3]))
+    return alarmlar
+
+
+def main(argv):
+    if len(argv) < 2:
+        sys.stderr.write("Kullanim: python3 tespit_motoru.py kurallar.json < olaylar.jsonl\n")
+        return 1
+    try:
+        with open(argv[1], encoding="utf-8") as f:
+            veri = json.load(f)
+    except FileNotFoundError:
+        sys.stderr.write("kurallar dosyasi bulunamadi: " + argv[1] + "\n")
+        return 1
+    except ValueError as e:
+        sys.stderr.write("kurallar.json gecerli JSON degil: " + str(e) + "\n")
+        return 1
+    kurallar = veri.get("kurallar") if isinstance(veri, dict) else None
+    if not isinstance(kurallar, list):
+        sys.stderr.write("kurallar.json icinde bir 'kurallar' listesi olmali.\n")
+        return 1
+    olaylar = olaylari_oku(sys.stdin)
+    for sn, ip, onem, ad in calistir(olaylar, kurallar):
+        print("ALARM " + str(ip) + " " + str(onem) + " " + str(ad))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

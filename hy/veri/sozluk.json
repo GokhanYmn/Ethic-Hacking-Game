@@ -1043,6 +1043,48 @@
    "tr": "Tarayıcı yanlış pozitifi",
    "aciklama": "Otomatik tarayıcının ya da AI ajanının gerçekte olmayan bir açığı bildirmesi. Rapora girmeden önce kanıtla doğrulanmalıdır.",
    "cilt": 18
+  },
+  {
+   "terim": "Sigma",
+   "tr": "Sigma (tespit kuralı biçimi)",
+   "aciklama": "Satıcıdan bağımsız, açık bir tespit kuralı biçimi. Bir log/olay deseni Sigma ile yazılır, sonra Suricata, Wazuh gibi motorlarda ya da SIEM'de çalıştırılır. Saldırgan davranışları çoğu zaman MITRE ATT&CK teknikleriyle eşlenir.",
+   "cilt": 26
+  },
+  {
+   "terim": "Detection rule (threshold)",
+   "tr": "Eşik kuralı",
+   "aciklama": "Bir pencerede (ör. 60 saniye) bir filtreye uyan olay sayısı eşiği aşarsa alarm üreten tespit kuralı. Örn. 'dakikada 30'dan çok istek'. Tek başına hız masum hızlı istemcilerde de görülebilir.",
+   "cilt": 26
+  },
+  {
+   "terim": "Correlation rule",
+   "tr": "Korelasyon kuralı",
+   "aciklama": "Aynı kaynak için birden çok bağımsız sinyalin (ör. hız + ardışık parola denemesi + yetki yükseltme) belli bir pencerede birlikte görülmesiyle tetiklenen kural. Tek sinyalin yanlış pozitifini azaltır; kritik karar böyle verilir.",
+   "cilt": 26
+  },
+  {
+   "terim": "IOC (indicator of compromise)",
+   "tr": "İhlal göstergesi",
+   "aciklama": "Bir saldırının izini gösteren somut bir işaret: bir IP, bir dosya özeti, bir davranış deseni. Tespit kuralları bu göstergeleri arar; göstergeler değişebildiği için davranış tabanlı kurallar daha dayanıklıdır.",
+   "cilt": 26
+  },
+  {
+   "terim": "Retest (remediation verification)",
+   "tr": "Yeniden test",
+   "aciklama": "Müşterinin düzelttiğini söylediği bir açığın gerçekten kapandığını kanıtla doğrulama. Rapora 'Düzeltildi/Düzeltilmedi/Kısmen' durumu, nasıl test edildiği ve kalan risk yazılır. Söze değil teste güvenilir.",
+   "cilt": 27
+  },
+  {
+   "terim": "Duplicate finding",
+   "tr": "Mükerrer bulgu",
+   "aciklama": "Aynı kök sorunun farklı varlıklarda ayrı ayrı yazılmış kayıtları. Rapor tutarlılığı için tek bulguda, etkilenen varlıkların hepsi listelenerek birleştirilir; önem ikisinin yükseği alınır.",
+   "cilt": 27
+  },
+  {
+   "terim": "Peer review (rapor)",
+   "tr": "Çapraz inceleme",
+   "aciklama": "Bir raporun, yazarından başka bir uzman tarafından teslim öncesi okunması. Tutarsız önem dereceleri, belirsiz ya da kanıtsız bulgular ve mükerrerler böyle yakalanır; raporun güvenilirliğini artırır.",
+   "cilt": 27
   }
  ]
 }

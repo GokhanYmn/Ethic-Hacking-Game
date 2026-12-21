@@ -471,5 +471,65 @@ class KalfaTestleri(unittest.TestCase):
             self.assertGreater(yanlis / destek, 0.15)
 
 
+class DenemeSinaviTestleri(unittest.TestCase):
+    def test_karne_suresiz(self):
+        from hy.motor.deneme_sinavi import karne
+        self.assertEqual(karne(4, 4, False)["puan"], 100)
+        self.assertEqual(karne(3, 4, False)["puan"], 75)
+        self.assertEqual(karne(0, 4, False)["ceza"], 0)
+
+    def test_karne_sureli_ceza(self):
+        from hy.motor.deneme_sinavi import karne
+        self.assertEqual(karne(4, 4, True, 20, 25)["ceza"], 0)         # süre içinde
+        self.assertGreater(karne(4, 4, True, 40, 25)["ceza"], 0)       # bütçe aşımı
+        self.assertLessEqual(karne(4, 4, True, 999, 25)["ceza"], 20)   # ceza tavanı
+
+
+class TekrarTestleri(unittest.TestCase):
+    def test_yanlis_destesi_sadece_secmeli(self):
+        from hy.motor import tekrar
+        from hy.motor.seviye import tum_seviyeler
+        from hy.motor.kontrol import Secmeli
+        # Secmeli bir görevi olan bir seviye bul
+        hedef = None
+        for kimlik, sv in tum_seviyeler().items():
+            for no, g in enumerate(sv.gorevler, 1):
+                if isinstance(g.kontrol, Secmeli):
+                    hedef = (kimlik, no)
+                    break
+            if hedef:
+                break
+        self.assertIsNotNone(hedef)
+        with tempfile.TemporaryDirectory() as d:
+            kayit = Kayit(Path(d) / "kayit.json")
+            kayit.veri["seviyeler"][hedef[0]] = {"yanlis": {str(hedef[1]): 3}}
+            deste = tekrar.yanlis_destesi(kayit)
+            self.assertIn((hedef[0], hedef[1], 3), deste)
+
+    def test_sozluk_kartlari(self):
+        from hy.motor import tekrar
+        terimler = tekrar._sozluk_yukle()
+        self.assertGreaterEqual(len(terimler), 4)
+        with tempfile.TemporaryDirectory() as d:
+            kayit = Kayit(Path(d) / "kayit.json")
+            kartlar = tekrar.sozluk_kartlari(terimler, kayit, sinir=5)
+            self.assertTrue(kartlar)
+            for t, secenekler, di in kartlar:
+                self.assertEqual(len(secenekler), 4)
+                self.assertEqual(secenekler[di], t["terim"])
+
+
+class KopruTestleri(unittest.TestCase):
+    def test_kopru_gecerli(self):
+        from hy.motor.seviye import tum_seviyeler
+        veri = json.loads((KOK / "hy" / "veri" / "kopru.json").read_text(encoding="utf-8"))
+        kimlikler = set(tum_seviyeler())
+        for kimlik in veri.get("bolumler", {}):
+            self.assertIn(kimlik, kimlikler, f"kopru.json bilinmeyen seviye: {kimlik}")
+        for kayit in list(veri.get("bolumler", {}).values()) + list(veri.get("ciltler", {}).values()):
+            self.assertNotIn(".lab", kayit.get("url", ""), "köprü URL'si gerçek lab olmalı, .lab değil")
+            self.assertIn(kayit.get("tur"), ("PortSwigger", "TryHackMe"))
+
+
 if __name__ == "__main__":
     unittest.main()
