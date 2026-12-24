@@ -84,6 +84,7 @@ def yaz(lab: Path, s: dict) -> None:
     o.uygulama_yaz(lab, s, o.KOD_SAGLIK + o.KUPON_ACIK)
 
 
+@o.kanit
 def _kanit(b) -> Sonuc:
     kod = b.senaryo["kuponlar"][0]["kod"]
     n = o.db_oku(b.lab, "SELECT kullanildi FROM kuponlar WHERE kod = ?", (kod,))[0][0]

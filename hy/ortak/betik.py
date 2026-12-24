@@ -158,6 +158,19 @@ def _okuyucu(akis, tampon: list, sinir: int, durum: dict) -> None:
         durum["kesildi"] = True
 
 
+def _yazici(akis, veri: bytes) -> None:
+    """Girdiyi ayrı bir iş parçacığında yazar.
+
+    Betik stdin'i okumuyorsa boru tamponu (64 KB) dolar ve yazma bloklanır. Bu yazma ana akışta
+    yapılırsa zaman aşımı hiç başlamaz ve denetim süresiz kilitlenir; burada bloklanırsa ana akış
+    beklemeye devam eder, süre dolunca süreç grubu öldürülür ve yazma `BrokenPipeError` ile biter.
+    """
+    with contextlib.suppress(OSError, ValueError):
+        akis.write(veri)
+    with contextlib.suppress(OSError, ValueError):
+        akis.close()
+
+
 def calistir(yol: Path, args=(), cwd: Optional[Path] = None, zaman_asimi: float = VARSAYILAN_ZAMAN,
              girdi: Optional[str] = None, yorumlayici: Optional[str] = None, sinir: int = SINIR,
              ortam_ek: Optional[dict] = None) -> Cikti:
@@ -188,10 +201,10 @@ def calistir(yol: Path, args=(), cwd: Optional[Path] = None, zaman_asimi: float 
                   threading.Thread(target=_okuyucu, args=(p.stderr, err, sinir, durum), daemon=True)]
     for t in okuyucular:
         t.start()
+    yazici = None
     if girdi is not None:
-        with contextlib.suppress(OSError):
-            p.stdin.write(girdi.encode("utf-8"))
-            p.stdin.close()
+        yazici = threading.Thread(target=_yazici, args=(p.stdin, girdi.encode("utf-8")), daemon=True)
+        yazici.start()
     asim = False
     try:
         p.wait(timeout=zaman_asimi)
@@ -207,7 +220,7 @@ def calistir(yol: Path, args=(), cwd: Optional[Path] = None, zaman_asimi: float 
     if any(t.is_alive() for t in okuyucular):
         asim = True
     _grubu_oldur(p.pid)
-    for t in okuyucular:
+    for t in okuyucular + ([yazici] if yazici else []):
         t.join(timeout=3)
     for akis in (p.stdout, p.stderr):
         with contextlib.suppress(OSError):

@@ -97,6 +97,7 @@ def yaz(lab: Path, s: dict) -> None:
     o.uygulama_yaz(lab, s, o.KOD_SAGLIK + o.KOMISYON_HATALI + o.TRANSFER_ACIK)
 
 
+@o.kanit
 def _kanit(b) -> Sonuc:
     ben = b.senaryo["musteriler"][0]
     n = o.db_oku(b.lab, "SELECT COUNT(*) FROM islemler WHERE kimden = ? AND tutar_kurus < 0", (ben["hesap_id"],))[0][0]

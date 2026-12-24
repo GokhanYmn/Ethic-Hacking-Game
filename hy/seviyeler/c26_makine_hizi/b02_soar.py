@@ -135,13 +135,13 @@ def kitap_oku(metin):
     for i, r in enumerate(k["kurallar"], 1):
         if not isinstance(r, dict) or not isinstance(r.get("tetik"), dict):
             raise KitapHatasi(f"{i}. kuralda 'tetik' bölümü yok.")
-        ad, t = r.get("ad", f"{i}. kural"), r["tetik"]
+        ad, t = r.setdefault("ad", f"{i}. kural"), r["tetik"]      # adsız kural sıra numarasıyla anılır
         if not isinstance(t.get("alarm_turu"), str):
             raise KitapHatasi(f"'{ad}': tetik.alarm_turu eksik.")
         for alan in ("esik", "pencere_sn"):
             if type(t.get(alan)) is not int or t[alan] < 1:
                 raise KitapHatasi(f"'{ad}': tetik.{alan} 1 ya da daha büyük bir tam sayı olmalı (tırnaksız).")
-        if r.get("eylem") not in GERI_ALINABILIR | GERI_ALINAMAZ:
+        if not isinstance(r.get("eylem"), str) or r["eylem"] not in GERI_ALINABILIR | GERI_ALINAMAZ:
             raise KitapHatasi(f"'{ad}': bilinmeyen eylem {r.get('eylem')!r}.")
         for alan in ("otomatik", "insan_onayi"):
             if type(r.get(alan)) is not bool:

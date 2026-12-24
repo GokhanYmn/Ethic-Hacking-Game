@@ -93,6 +93,7 @@ def yaz(lab: Path, s: dict) -> None:
     o.uygulama_yaz(lab, s, o.KOD_SAGLIK + o.BASLAT_ACIK + o.ONAYLA_ACIK, sms_baslangic=s["sms_baslangic"])
 
 
+@o.kanit
 def _kanit_limit(b) -> Sonuc:
     ben = b.senaryo["musteriler"][0]
     n = o.db_oku(b.lab, "SELECT COUNT(*) FROM bekleyen WHERE kimden = ? AND tutar_kurus > ?",
@@ -103,6 +104,7 @@ def _kanit_limit(b) -> Sonuc:
                         "`/transfer/baslat` ucuna doğrudan limitten büyük bir tutar gönder.")
 
 
+@o.kanit
 def _kanit_otp(b) -> Sonuc:
     bid = b.senaryo["metin"]["bekleyen_id"]
     r = o.db_oku(b.lab, "SELECT durum FROM bekleyen WHERE id = ?", (bid,))

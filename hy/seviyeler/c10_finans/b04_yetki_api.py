@@ -73,6 +73,7 @@ def yaz(lab: Path, s: dict) -> None:
     o.uygulama_yaz(lab, s, o.KOD_SAGLIK + o.OZET_ACIK + o.PROFIL_ACIK)
 
 
+@o.kanit
 def _kanit_kutle(b) -> Sonuc:
     ben = b.senaryo["musteriler"][0]
     r = o.db_oku(b.lab, "SELECT rol, islem_limiti_kurus FROM musteriler WHERE id = ?", (ben["id"],))[0]

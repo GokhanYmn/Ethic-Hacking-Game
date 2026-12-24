@@ -151,7 +151,8 @@ def _politika_kontrol(b: Baglam) -> Sonuc:
     if acik:
         return Sonuc(False, f"`{kova}` politikasında hâlâ herkese (`Principal: *`) izin veren bir `Allow` ifadesi var.", yakin=True)
     d = json.loads(yol.read_text(encoding="utf-8"))
-    if not any("rapor-servisi" in json.dumps(x.get("Principal", "")) for x in d["Statement"]):
+    stm = d.get("Statement", [])
+    if not any("rapor-servisi" in json.dumps(x.get("Principal", "")) for x in (stm if isinstance(stm, list) else [stm])):
         return Sonuc(False, "Meşru iç okuma kuralını (`rapor-servisi`) da silmişsin; sadece **herkese açık** ifadeyi sil.", yakin=True)
     if not _herkese_acik(k / f"{s['statik']}.politika.json"):
         return Sonuc(False, "Bilinçli olarak herkese açık olan statik site kovasını da kapatmışsın; web sitesi çalışmaz. Yalnızca hassas kovaları kapat.", yakin=True)

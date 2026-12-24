@@ -161,7 +161,7 @@ def coz(lab: Path, s: dict) -> dict:
             ilke = "rbac"
         elif "networkpolicy" in t:
             ilke = "izole-ag"
-        elif "tarama" in t:
+        elif "tara" in t:                       # "taramasından" ve "taranmalı": ikisi de tarama ilkesi
             ilke = "tarama"
         else:
             ilke = "kucuk-yuzey"

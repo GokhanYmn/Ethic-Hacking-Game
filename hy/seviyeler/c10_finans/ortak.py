@@ -12,6 +12,7 @@ başka bir hesap numarası) gibi iş mantığı denemeleri ve bunların düzelti
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sqlite3
@@ -637,6 +638,22 @@ def db_oku(lab: Path, sql: str, parametre=()) -> list:
         return db.execute(sql, parametre).fetchall()
     finally:
         db.close()
+
+
+DB_OKUNAMADI = ("`uygulama/banka.db` okunamadı ya da beklenen kayıtlar içinde yok (dosya silinmiş ya da bozulmuş "
+                "olabilir). `sifirla` ile lab'ı yeniden kur.")
+
+
+def kanit(denetim):
+    """Kanıt denetimini sarar: veritabanı silinmiş, bozulmuş ya da boşaltılmışsa denetim çökmez,
+    oyuncuya ne yapacağını söyler."""
+    @functools.wraps(denetim)
+    def sarili(b: Baglam) -> Sonuc:
+        try:
+            return denetim(b)
+        except (sqlite3.Error, IndexError):
+            return Sonuc(False, DB_OKUNAMADI)
+    return sarili
 
 
 # ----------------------------------------------------------------------------- düzeltme testleri
